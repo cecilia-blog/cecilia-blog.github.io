@@ -6,8 +6,8 @@ import sitemap from '@astrojs/sitemap';
 // - project site  https://<user>.github.io/<repo>/  -> base: '/<repo>'
 // - user site     https://<user>.github.io/         -> base: '/'
 export default defineConfig({
-  site: 'https://mitmydreams.github.io',
-  base: '/cecilia-blog',
+  site: 'https://cecilia-blog.github.io',
+  base: '/',
   trailingSlash: 'always',
   integrations: [mdx(), sitemap()],
   markdown: {

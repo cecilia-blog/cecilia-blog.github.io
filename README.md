@@ -6,7 +6,7 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/cecilia-blog/
+npm run dev      # http://localhost:4321/
 npm run build    # 输出到 dist/
 ```
 
@@ -36,5 +36,4 @@ Markdown 支持 `.mdx`，需要时可以直接在文章里嵌入组件。
 
 网址由 `astro.config.mjs` 里的 `site` 和 `base` 决定：
 
-- 项目站 `https://mitmydreams.github.io/cecilia-blog/`：`base: '/cecilia-blog'`，仓库名 `cecilia-blog`
-- 个人主站 `https://mitmydreams.github.io/`：`base: '/'`，仓库名 `MITmydreams.github.io`
+- 当前网址 `https://cecilia-blog.github.io/`：`base: '/'`，仓库名 `cecilia-blog.github.io`（属于 `cecilia-blog` 组织）
