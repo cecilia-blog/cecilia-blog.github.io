@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import { getLessons, getPosts, formatDate, seriesNo, url } from '../lib/site';
+
+const posts = (await getPosts()).slice(0, 5);
+const lessons = (await getLessons()).slice(0, 6);
+---
+
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Notes on algorithms, learning & research</div>
+      <h1>Learn slowly,<br /><em>understand deeply.</em></h1>
+      <p class="lead">
+        这里记录我学习算法与做研究时的思考。每两天一篇；其中 <a href={url('algorithm/')} style="color:var(--blue)">Algorithm</a>
+        专栏用可视化实验，带你一步一步把一道题真正想明白。
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Algorithm column</h2>
+        <a href={url('algorithm/')}>All lessons →</a>
+      </div>
+      <div class="grid">
+        {
+          lessons.map((l) => (
+            <a class="card" href={url(`algorithm/${l.id}/`)}>
+              <div class="num">
+                {l.data.category === 'fundamentals'
+                  ? `Base ${seriesNo(l.data.number)} · Fundamentals`
+                  : `No. ${seriesNo(l.data.number)}${l.data.difficulty ? ` · ${l.data.difficulty}` : ''}`}
+              </div>
+              <h3>{l.data.title}</h3>
+              <p>{l.data.description}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Latest posts</h2>
+        <a href={url('posts/')}>All posts →</a>
+      </div>
+      <ul class="post-list">
+        {
+          posts.map((p) => (
+            <li>
+              <a href={url(`posts/${p.id}/`)}>
+                <time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time>
+                <div>
+                  <h3>{p.data.title}</h3>
+                  <p>{p.data.description}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>

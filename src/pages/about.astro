@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+
+<Base title="About">
+  <article class="article">
+    <header class="article-head">
+      <div class="eyebrow">About</div>
+      <h1>Hi, I'm Cecilia.</h1>
+    </header>
+    <div class="prose">
+      <p>这个网站是我的公开学习笔记本：记录算法、计算机科学与研究过程中的思考。</p>
+      <p>
+        我计划每两天更新一篇。其中 <a href={url('algorithm/')}>Algorithm</a> 专栏会把一道经典题拆成若干章节，配上可以亲手操作的可视化实验，希望读者不只是“看懂答案”，而是真正理解答案为什么成立。
+      </p>
+      <p>如果你发现错误或有想看的题目，欢迎通过 GitHub 联系我。</p>
+    </div>
+  </article>
+</Base>

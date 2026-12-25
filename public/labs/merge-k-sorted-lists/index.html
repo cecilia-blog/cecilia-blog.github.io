@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Merge K Sorted Lists — Interactive Algorithm Course</title>
+<style>
+:root{
+ --paper:#FAF9F6;--surface:#fff;--ink:#202B38;--muted:#64748B;--line:#E6E3DC;
+ --blue:#315C85;--blue-soft:#EAF0F5;--red:#B76550;--red-soft:#F7EEEA;
+ --green:#39745B;--green-soft:#EAF2ED;--amber:#C28A36;--amber-soft:#F8F0E2;
+ --shadow:0 10px 30px rgba(32,43,56,.055);--radius:14px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.7}
+button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:rgba(250,249,246,.92);position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.brand{font:700 15px Georgia,serif;letter-spacing:.02em}.brand span{color:var(--blue)}.top-meta{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.hero{max-width:1100px;margin:0 auto;padding:76px 28px 56px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--blue);font-weight:700;margin-bottom:18px}
+h1,h2,h3,p{margin-top:0}h1{font:500 clamp(42px,5.2vw,64px)/1.08 Georgia,serif;letter-spacing:-.035em;margin-bottom:22px}h1 em{color:var(--blue);font-style:italic}
+.lead{font-size:17px;line-height:1.8;color:#526071;max-width:500px}
+.hero-actions{display:flex;gap:12px;margin-top:28px;align-items:center}.primary{border:0;background:var(--blue);color:white;padding:12px 19px;border-radius:7px;font-weight:650}.secondary{border:1px solid #D8D9D8;background:transparent;padding:11px 17px;border-radius:7px;color:var(--ink)}
+.hero-note{font-size:12px;color:var(--muted);margin-top:20px}
+.hero-art{background:#F0EEE8;border:1px solid #E7E3DA;border-radius:18px;padding:22px;position:relative;min-height:315px;overflow:hidden}
+.art-label{font:italic 13px Georgia,serif;color:#7A7B77;position:absolute;top:18px;left:22px}
+.art-caption{position:absolute;bottom:15px;right:20px;font:italic 12px Georgia,serif;color:#7A7B77}
+.hero-art svg{width:100%;height:265px;margin-top:18px}
+.section{max-width:1100px;margin:0 auto;padding:34px 28px 70px}
+.section-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+.section-head h2{font:500 29px Georgia,serif;margin:0}.section-head p{color:var(--muted);font-size:13px;margin:0}
+.chapter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.chapter{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:19px 20px;min-height:148px;transition:.2s}
+.chapter:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#C7D2DC}
+.chapter .num{font:italic 13px Georgia,serif;color:var(--blue);margin-bottom:10px}.chapter h3{font:600 16px Georgia,serif;margin-bottom:7px}.chapter p{font-size:12px;color:var(--muted);margin:0;line-height:1.6}
+.course-shell{border-top:1px solid var(--line);background:#F5F4F0;display:none}
+.course-shell.active{display:block}
+.course-layout{max-width:1250px;margin:auto;display:grid;grid-template-columns:220px minmax(0,760px);gap:54px;padding:38px 28px 100px}
+.sidebar{position:sticky;top:90px;align-self:start}.back{font-size:12px;color:var(--muted);margin-bottom:25px;display:inline-block}.side-title{font:italic 13px Georgia,serif;color:var(--muted);margin-bottom:12px}
+.side-link{display:block;padding:8px 11px;margin:3px 0;border-radius:6px;font-size:12px;color:#687382}.side-link.active{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.lesson{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:42px 48px;box-shadow:0 5px 22px rgba(32,43,56,.025)}
+.lesson-kicker{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:12px}
+.lesson h2{font:500 37px/1.2 Georgia,serif;margin-bottom:13px}.lesson .intro{color:#5B6877;font-size:15px;line-height:1.85}
+.rule{height:1px;background:var(--line);margin:30px 0}.lesson h3{font:600 21px Georgia,serif;margin:28px 0 10px}.lesson p{font-size:14px;color:#4E5B69}
+.callout{background:#F5F7F8;border-left:3px solid var(--blue);padding:15px 17px;border-radius:0 7px 7px 0;margin:19px 0;font-size:13px;color:#465667}
+.think{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.think-card{background:#FAF9F6;border:1px solid var(--line);padding:15px;border-radius:8px}.think-card strong{display:block;font:600 14px Georgia,serif;margin-bottom:5px}.think-card span{font-size:12px;color:var(--muted)}
+.lab{border:1px solid #DCDDD9;border-radius:11px;background:#FCFCFA;margin:22px 0;padding:20px}
+.lab-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.lab-top strong{font:600 16px Georgia,serif}.lab-tag{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--green);background:var(--green-soft);padding:4px 8px;border-radius:20px}
+.list-row{display:flex;align-items:center;gap:10px;margin:15px 0;flex-wrap:wrap}.list-name{font:italic 13px Georgia,serif;width:60px}.nodes{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.node{width:42px;height:42px;border:1.5px solid var(--blue);border-radius:7px;display:grid;place-items:center;background:white;font:600 14px Georgia,serif;position:relative;transition:.2s}.node.a{border-color:var(--blue);color:var(--blue)}.node.b{border-color:var(--red);color:var(--red)}.node.chosen{background:var(--amber-soft);border-color:var(--amber);transform:translateY(-3px);box-shadow:0 4px 10px #c28a3622}.node.done{background:var(--green-soft);border-color:var(--green);color:var(--green)}.arrow{color:#A5A9AA;font-size:16px}
+.result{border-top:1px dashed #D9D8D2;margin-top:18px;padding-top:14px}.result .list-name{color:var(--green)}
+.lab-status{font-size:12px;color:#5D6875;background:#F1F2F0;padding:10px 12px;border-radius:6px;margin-top:14px;min-height:39px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.controls button{font-size:12px;padding:8px 12px;border:1px solid #D7D9D7;background:white;border-radius:6px;color:var(--ink)}.controls button.primary-small{background:var(--blue);border-color:var(--blue);color:white}
+.pointer-line{font-size:11px;color:var(--muted);margin-top:9px}
+.code-tabs{display:flex;gap:6px;margin:14px 0 0}.code-tabs button{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:6px;font-size:12px}.code-tabs button.active{background:var(--ink);color:white}
+pre{white-space:pre-wrap;overflow:auto;background:#202B38;color:#E7EDF2;border-radius:8px;padding:18px;font:12px/1.75 "SFMono-Regular",Consolas,monospace;margin:0} .code-note{font-size:11px;color:var(--muted);margin:9px 0 0}
+.quiz{border:1px solid var(--line);border-radius:9px;padding:17px;margin-top:20px}.quiz p{font-weight:650;color:var(--ink);margin-bottom:12px}.quiz button{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--line);background:white;border-radius:6px;font-size:12px}.quiz button:hover{border-color:var(--blue)}.feedback{font-size:12px;margin-top:10px;min-height:20px;color:var(--green)}
+.lesson-footer{display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:28px;padding-top:48px}.hero-art{min-height:250px}.chapter-grid{grid-template-columns:repeat(2,1fr)}.course-layout{grid-template-columns:1fr;gap:20px}.sidebar{position:static}.side-links{display:flex;overflow:auto;gap:4px}.side-link{white-space:nowrap}.lesson{padding:28px 24px}}
+@media(max-width:560px){.chapter-grid{grid-template-columns:1fr}.hero{padding-left:20px;padding-right:20px}.section{padding-left:20px;padding-right:20px}.lesson h2{font-size:30px}.think{grid-template-columns:1fr}.topbar{padding:0 20px}}
+.chapter-card{cursor:pointer;width:100%;text-align:left}.chapter-card:focus{outline:3px solid #D5E0EA}
+.chapter-layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.chapter-layout.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}.stack-area{min-width:0}
+.mini-panel{border:1px solid var(--line);border-radius:9px;background:#FCFCFA;padding:14px}.mini-panel h4{font:600 14px Georgia,serif;margin:0 0 10px}
+.node.candidate{background:var(--amber-soft);border-color:var(--amber);transform:translateY(-3px)}.node.highlight{box-shadow:0 0 0 4px #C28A3622}
+.heap-row,.array-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.heap-node{width:38px;height:38px;border:1.5px solid var(--amber);border-radius:50%;display:grid;place-items:center;background:white;font:600 13px Georgia,serif}.heap-node.compare{background:var(--amber-soft);border-color:var(--red)}.heap-node.swap{background:#F7EEEA;border-color:var(--red)}
+.array-cell{min-width:38px;height:38px;border:1px solid #D8DDE0;border-radius:6px;display:grid;place-items:center;background:white;font:12px Georgia,serif}.array-cell.compare{background:var(--amber-soft)}.array-cell.swap{background:#F7EEEA}
+.heap-tree{min-height:210px;position:relative}.heap-tree svg{width:100%;height:210px}.heap-tree text{font:600 13px Georgia,serif}.heap-tree .tree-node{fill:white;stroke:#315C85;stroke-width:1.5}.heap-tree .tree-node.compare{fill:#F8F0E2;stroke:#C28A36}.heap-tree .tree-node.swap{fill:#F7EEEA;stroke:#B76550}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font:600 14px Georgia,serif}.metric span{font-size:12px;color:var(--muted)}
+.code-block-shell{position:relative}.tok-keyword{color:#C8A6DF}.tok-type{color:#A9C7E8}.tok-function{color:#E5C27A}.tok-string{color:#A9D5B7}.tok-comment{color:#9FB1C2}.tok-number{color:#E3A66A}
+.code-walk{display:grid;gap:8px;margin-top:14px}.walk-step{display:grid;grid-template-columns:34px 1fr;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px}.walk-step .walk-num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:12px}.walk-step p{margin:0;font-size:12px}
+.practice-row{display:grid;grid-template-columns:1fr auto;gap:8px}.practice-row select{min-width:0;padding:9px;border:1px solid var(--line);border-radius:6px;background:white}.practice-output{background:#F5F7F8;border-radius:8px;padding:12px;font-size:12px;min-height:54px}
+.challenge-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.challenge-options button{border:1px solid var(--line);background:white;padding:9px;border-radius:7px}.challenge-options button.correct{border-color:var(--green);background:var(--green-soft)}.challenge-options button.wrong{border-color:var(--red);background:var(--red-soft)}
+.muted{font-size:12px;color:#9aa}
+.lesson p{font-size:15px}.chapter p{font-size:13px}.think-card span,.metric span,.walk-step p,.quiz button,.lab-status{font-size:13px}pre{font-size:13px}
+@media(max-width:700px){.chapter-layout,.chapter-layout.two-col{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr}.challenge-options{grid-template-columns:1fr}.practice-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../../algorithm/"><span>ALGO</span> NOTES / 023</a><div class="top-meta"><a href="../../">Cecilia Blog</a> · C++ / Python</div></header>
+<main id="overview">
+<section class="hero">
+ <div>
+  <div class="eyebrow">A visual course in algorithmic thinking</div>
+  <h1>Merge K<br/><em>Sorted Lists.</em></h1>
+  <p class="lead">从两个链表开始，逐步理解如何合并 K 个有序链表。通过可视化实验，亲手走过双指针、最小堆，以及完整算法的每一步。</p>
+  <div class="hero-actions"><button class="primary" onclick="openCourse(1)">Start learning <span aria-hidden="true">→</span></button><button class="secondary" onclick="document.getElementById('chapters').scrollIntoView()">Explore chapters</button></div>
+  <div class="hero-note">6 chapters · Interactive labs · C++ and Python · Beginner friendly</div>
+ </div>
+ <div class="hero-art">
+  <div class="art-label">A small idea, repeated with care.</div>
+  <svg viewBox="0 0 470 260" role="img" aria-label="Illustration of sorted linked lists merging into one">
+   <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#89949A" stroke-width="1"/></marker></defs>
+   <g font-family="Georgia" font-size="15" text-anchor="middle">
+    <g fill="#fff" stroke="#315C85" stroke-width="1.5"><rect x="32" y="53" width="44" height="40" rx="7"/><rect x="92" y="53" width="44" height="40" rx="7"/><rect x="152" y="53" width="44" height="40" rx="7"/></g>
+    <g fill="#315C85"><text x="54" y="79">1</text><text x="114" y="79">4</text><text x="174" y="79">7</text></g>
+    <g stroke="#9AA3A8" marker-end="url(#arr)" fill="none"><path d="M77 73 H89 M137 73 H149"/></g>
+    <g fill="#fff" stroke="#B76550" stroke-width="1.5"><rect x="32" y="123" width="44" height="40" rx="7"/><rect x="92" y="123" width="44" height="40" rx="7"/><rect x="152" y="123" width="44" height="40" rx="7"/></g>
+    <g fill="#B76550"><text x="54" y="149">2</text><text x="114" y="149">3</text><text x="174" y="149">8</text></g>
+    <g stroke="#9AA3A8" marker-end="url(#arr)" fill="none"><path d="M77 143 H89 M137 143 H149"/></g>
+    <path d="M212 106 C245 106 245 106 272 106" stroke="#89949A" stroke-width="1.4" fill="none" marker-end="url(#arr)"/>
+    <text x="242" y="91" fill="#7B858A" font-size="11" font-style="italic">merge</text>
+    <g fill="#fff" stroke="#39745B" stroke-width="1.6"><rect x="286" y="88" width="42" height="40" rx="7"/><rect x="340" y="88" width="42" height="40" rx="7"/><rect x="394" y="88" width="42" height="40" rx="7"/></g>
+    <g fill="#39745B"><text x="307" y="114">1</text><text x="361" y="114">2</text><text x="415" y="114">3</text></g>
+    <path d="M307 129 V183 H415 V129" fill="none" stroke="#39745B" stroke-dasharray="3 4" opacity=".45"/>
+    <text x="360" y="211" fill="#39745B" font-size="12" font-style="italic">one sorted list</text>
+   </g>
+  </svg>
+  <div class="art-caption">Figure 01 — The shape of a merge</div>
+ </div>
+</section>
+<section class="section" id="chapters">
+ <div class="section-head"><h2>The learning path</h2><p>Build the idea, one layer at a time.</p></div>
+ <div class="chapter-grid">
+  <button class="chapter chapter-card" onclick="openCourse(1)"><div class="num">01 / Understand</div><h3>Understand the Problem</h3><p>把题目转化为清晰的数据结构与目标。</p></button>
+  <button class="chapter chapter-card" onclick="openCourse(2)"><div class="num">02 / Foundation</div><h3>Merge Two Sorted Lists</h3><p>用双指针、Dummy Head 和 tail 合并两个链表。</p></button>
+  <button class="chapter chapter-card" onclick="openCourse(3)"><div class="num">03 / Scale up</div><h3>Why K Changes Everything</h3><p>从两个链表扩展到 K 个，发现朴素方法的瓶颈。</p></button>
+  <button class="chapter chapter-card" onclick="openCourse(4)"><div class="num">04 / Data structure</div><h3>Understand Min Heap</h3><p>理解最小堆如何高效找到当前最小值。</p></button>
+  <button class="chapter chapter-card" onclick="openCourse(5)"><div class="num">05 / Combine</div><h3>Build the K-Way Merge</h3><p>让最小堆驱动整个多路归并过程。</p></button>
+  <button class="chapter chapter-card" onclick="openCourse(6)"><div class="num">06 / Practice</div><h3>Implement & Practice</h3><p>完成 C++ / Python 实现，并检验边界情况。</p></button>
+ </div>
+</section>
+</main>
+<section class="course-shell" id="course">
+ <div class="course-layout">
+  <aside class="sidebar">
+   <a class="back" href="#" onclick="closeCourse();return false;">← Course overview</a>
+   <div class="side-title">CHAPTER 02 · FOUNDATION</div>
+   <div class="side-links">
+    <a class="side-link active" href="#problem">01 · The idea</a>
+    <a class="side-link" href="#think">02 · Think first</a>
+    <a class="side-link" href="#experiment">03 · Experiment</a>
+    <a class="side-link" href="#code">04 · Code</a>
+    <a class="side-link" href="#check">05 · Check</a>
+   </div>
+  </aside>
+  <article class="lesson">
+   <div class="lesson-kicker">Chapter 02 · The foundation</div>
+   <h2>Merge Two Sorted Lists</h2>
+   <p class="intro">在解决 K 个有序链表之前，我们先做好一件更小、但非常关键的事：合并两个有序链表。这里的核心不是“把两个数组拼起来”，而是每次只看两个链表当前尚未处理的节点，选出更小的那个。</p>
+   <div class="rule"></div>
+   <section id="problem"><h3>01. The idea</h3><p>假设我们有两条已经按升序排列的链表。因为每条链表内部已经有序，所以它们尚未处理部分的最小值，一定出现在各自的头节点。</p>
+    <div class="think"><div class="think-card"><strong>List A</strong><span>1 → 4 → 7</span></div><div class="think-card"><strong>List B</strong><span>2 → 3 → 8</span></div></div>
+    <div class="callout"><strong>关键观察：</strong>不需要把所有节点都拿出来排序。只要比较 A 和 B 当前的头节点，就能确定下一个应该进入结果链表的节点。</div>
+   </section>
+   <section id="think"><h3>02. Think before coding</h3><p>先把问题拆成三个角色。它们各自只负责一件事，代码就会更容易推理。</p>
+    <div class="think"><div class="think-card"><strong>headA / headB</strong><span>分别指向两条链表中第一个还没有处理的节点。</span></div><div class="think-card"><strong>tail</strong><span>始终指向结果链表的最后一个节点，负责接上新节点。</span></div></div>
+    <p>另外，我们会创建一个 Dummy Head（虚拟头节点）。它不是答案中的真实数据，只是一个固定的起点。这样无论第一个被选中的节点是谁，都可以用同一种方式连接。</p>
+   </section>
+   <section id="experiment"><h3>03. Interactive experiment</h3><p>试着自己决定下一步。观察两个候选节点，选择较小的一个；系统会同步更新指针和结果链表。</p>
+    <div class="lab">
+     <div class="lab-top"><strong>Two-list merge laboratory</strong><span class="lab-tag">Live simulation</span></div>
+     <div id="listA" class="list-row"></div><div id="listB" class="list-row"></div>
+     <div class="result"><div id="resultList" class="list-row"></div></div>
+     <div class="lab-status" id="status">准备好了。比较 A 和 B 当前的头节点，然后选择较小的一个。</div>
+     <div class="pointer-line" id="pointers">headA → 1 &nbsp; · &nbsp; headB → 2 &nbsp; · &nbsp; tail → Dummy</div>
+     <div class="controls"><button class="primary-small" onclick="chooseNext()">Choose smaller</button><button onclick="stepBack()">← Previous</button><button onclick="resetLab()">Reset</button></div>
+    </div>
+    <div class="callout">观察：每次选择一个节点后，只有对应链表的头指针向后移动；另一条链表保持不变。tail 则始终向结果链表末尾移动。</div>
+   </section>
+   <section id="code"><h3>04. From idea to code</h3><p>下面是同一套逻辑的两种语言写法。注意：算法步骤没有变化，变化的只是语法表达。</p>
+    <div class="code-tabs"><button id="cppTab" class="active" onclick="showCode('cpp')">C++</button><button id="pyTab" onclick="showCode('py')">Python</button></div>
+    <pre id="codeBlock"></pre>
+    <p class="code-note">这里假设 ListNode 已经定义，且每个节点包含 val 和 next。</p>
+   </section>
+   <section id="check"><h3>05. Check your understanding</h3><div class="quiz"><p>如果 headA 指向 4，headB 指向 3，下一步应该做什么？</p>
+    <button onclick="answerQuiz(false)">把 A 和 B 两条链表整体交换</button><button onclick="answerQuiz(true)">把 B 当前的节点 3 接到 tail 后面，并移动 headB</button><button onclick="answerQuiz(false)">同时移动 headA 和 headB</button><div class="feedback" id="quizFeedback"></div>
+   </div></section>
+   <div class="lesson-footer"><span>CHAPTER 02 / 06</span><button class="primary" onclick="alert('下一章将从两个链表扩展到 K 个链表。')">Next: Why K Changes Everything →</button></div>
+  </article>
+ </div>
+</section>
+<script>
+const A=[1,4,7],B=[2,3,8];let ia=0,ib=0,steps=[];
+function renderList(id,name,arr,index,kind){const el=document.getElementById(id);let nodes=arr.map((v,i)=>`<span class="node ${kind} ${i<index?'done':''} ${i===index?'chosen':''}">${v}</span>${i<arr.length-1?'<span class="arrow">→</span>':''}`).join('');el.innerHTML=`<span class="list-name">${name}</span><div class="nodes">${nodes||'<span class="muted">∅</span>'}</div>`;}
+function renderLab(){renderList('listA','List A',A,ia,'a');renderList('listB','List B',B,ib,'b');let out=steps.map(s=>s.v);document.getElementById('resultList').innerHTML=`<span class="list-name">Result</span><div class="nodes">${out.map((v,i)=>`<span class="node done">${v}</span>${i<out.length-1?'<span class="arrow">→</span>':''}`).join('')||'<span style="font-size:12px;color:#9aa">Dummy → ∅</span>'}</div>`;let ha=ia<A.length?A[ia]:'null',hb=ib<B.length?B[ib]:'null',tail=out.length?out[out.length-1]:'Dummy';document.getElementById('pointers').innerHTML=`headA → ${ha} &nbsp; · &nbsp; headB → ${hb} &nbsp; · &nbsp; tail → ${tail}`;}
+function chooseNext(){if(ia>=A.length&&ib>=B.length){document.getElementById('status').textContent='合并完成！结果链表已经按升序排列。';return;}let pick;if(ib>=B.length||(ia<A.length&&A[ia]<=B[ib])){pick={v:A[ia],from:'A'};ia++;}else{pick={v:B[ib],from:'B'};ib++;}steps.push(pick);renderLab();document.getElementById('status').textContent=`选择了 List ${pick.from} 的节点 ${pick.v}。将它连接到 tail 后面，然后移动 List ${pick.from} 的头指针。`;}
+function stepBack(){if(!steps.length)return;let s=steps.pop();if(s.from==='A')ia--;else ib--;renderLab();document.getElementById('status').textContent='已回退一步。重新观察当前两个头节点。';}
+function resetLab(){ia=0;ib=0;steps=[];renderLab();document.getElementById('status').textContent='已重置。比较 A 和 B 当前的头节点，然后选择较小的一个。';}
+const codes={cpp:`ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+
+    while (list1 != nullptr && list2 != nullptr) {
+        if (list1->val <= list2->val) {
+            tail->next = list1;
+            list1 = list1->next;
+        } else {
+            tail->next = list2;
+            list2 = list2->next;
+        }
+        tail = tail->next;
+    }
+
+    // 至多有一条链表还没处理完
+    tail->next = (list1 != nullptr) ? list1 : list2;
+    return dummy.next;
+}`,py:`def mergeTwoLists(list1, list2):
+    dummy = ListNode(0)
+    tail = dummy
+
+    while list1 and list2:
+        if list1.val <= list2.val:
+            tail.next = list1
+            list1 = list1.next
+        else:
+            tail.next = list2
+            list2 = list2.next
+        tail = tail.next
+
+    # 至多有一条链表还没处理完
+    tail.next = list1 if list1 else list2
+    return dummy.next`};
+function showCode(lang){document.getElementById('codeBlock').innerHTML=highlightCode(codes[lang],lang);document.getElementById('cppTab').classList.toggle('active',lang==='cpp');document.getElementById('pyTab').classList.toggle('active',lang==='py');}
+function answerQuiz(ok){document.getElementById('quizFeedback').textContent=ok?'正确。因为 3 比 4 小，所以连接 B 的当前节点，再移动 headB。':'再想一想：我们每次只比较两个当前头节点，选出较小的那个。';}
+const originalLesson=document.querySelector('.lesson').outerHTML.replace("alert('下一章将从两个链表扩展到 K 个链表。')","openCourse(3)");
+const originalLayout=document.querySelector('.course-layout').innerHTML;
+function openCourse(chapter=2,push=true){
+ if(push)history.pushState(null,'',`?ch=${chapter}`);
+ naivePause();kwayPause();
+ document.getElementById('overview').style.display='none';
+ document.getElementById('course').classList.add('active');
+ if(chapter===2){
+  const shell=document.querySelector('.course-layout');
+  shell.innerHTML=originalLayout;
+  shell.querySelector('.lesson').outerHTML=originalLesson;
+  bindChapterLinks();window.scrollTo(0,0);return;
+ }
+ renderChapter(chapter);
+ window.scrollTo(0,0);
+}
+function bindChapterLinks(){ia=0;ib=0;steps=[];renderLab();showCode('cpp');}
+function closeCourse(push=true){
+ if(push)history.pushState(null,'',location.pathname);
+ naivePause();kwayPause();
+ document.getElementById('course').classList.remove('active');document.getElementById('overview').style.display='block';window.scrollTo(0,0);
+}
+function route(){
+ const ch=Number(new URLSearchParams(location.search).get('ch'));
+ if(ch>=1&&ch<=6)openCourse(ch,false);else closeCourse(false);
+}
+window.addEventListener('popstate',route);
+window.addEventListener('scroll',()=>{
+ const links=[...document.querySelectorAll('#course.active .side-link')];
+ let current=links[0];
+ links.forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<140)current=a;});
+ links.forEach(a=>a.classList.toggle('active',a===current));
+},{passive:true});
+renderLab();showCode('cpp');
+
+/* ---------- Chapter 03-06 shared helpers ---------- */
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function highlightCode(code,lang){
+ let s=escapeHtml(code);
+ const comment=/((?:\/\/.*?$)|(?:\/\*[\s\S]*?\*\/))/gm;
+ s=s.replace(comment,'\uE000$1\uE001');
+ const strings=/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
+ s=s.replace(strings,m=>'\uE002'+m+'\uE003');
+ const nums=/\b\d+\b/g;s=s.replace(nums,m=>'\uE004'+m+'\uE005');
+ const cppTypes=/\b(ListNode|vector|priority_queue|pair|bool|void|int|long|auto|size_t|class)\b/g;
+ const pyTypes=/\b(ListNode|list|tuple|heapq)\b/g;
+ s=s.replace(lang==='cpp'?cppTypes:pyTypes,m=>'\uE006'+m+'\uE007');
+ const cppKw=/\b(if|else|while|for|return|struct|new|nullptr|true|false|include|using|namespace|public|private)\b/g;
+ const pyKw=/\b(if|else|elif|while|for|return|def|in|not|and|or|True|False|from|import|None)\b/g;
+ s=s.replace(lang==='cpp'?cppKw:pyKw,m=>'\uE008'+m+'\uE009');
+ const funcs=lang==='cpp'?/\b(mergeKLists|push|pop|top|make_pair|emplace|size)\b/g:/\b(mergeKLists|heappush|heappop|heapify)\b/g;
+ s=s.replace(funcs,m=>'\uE010'+m+'\uE011');
+ s=s.replace(/\uE000([\s\S]*?)\uE001/g,'<span class="tok-comment">$1</span>')
+  .replace(/\uE002([\s\S]*?)\uE003/g,'<span class="tok-string">$1</span>')
+  .replace(/\uE004([\s\S]*?)\uE005/g,'<span class="tok-number">$1</span>')
+  .replace(/\uE006([\s\S]*?)\uE007/g,'<span class="tok-type">$1</span>')
+  .replace(/\uE008([\s\S]*?)\uE009/g,'<span class="tok-keyword">$1</span>')
+  .replace(/\uE010([\s\S]*?)\uE011/g,'<span class="tok-function">$1</span>');
+ return s;
+}
+function chapterShell(kicker,title,intro,sections,footer){
+ const side=sections.map((x,i)=>`<a class="side-link ${i===0?'active':''}" href="#chapter-${kicker.slice(-2)}-${i+1}">${String(i+1).padStart(2,'0')} · ${x.title}</a>`).join('');
+ return `<aside class="sidebar"><a class="back" href="#" onclick="closeCourse();return false;">← Course overview</a><div class="side-title">${kicker}</div><div class="side-links">${side}</div></aside><article class="lesson"><div class="lesson-kicker">${kicker}</div><h2>${title}</h2><p class="intro">${intro}</p>${sections.map((x,i)=>`<div class="rule"></div><section id="chapter-${kicker.slice(-2)}-${i+1}"><h3>${String(i+1).padStart(2,'0')}. ${x.title}</h3>${x.body}</section>`).join('')}<div class="lesson-footer"><span>${kicker} / 06</span>${footer}</div></article>`;
+}
+function renderChapter(n){
+ const shell=document.querySelector('.course-layout');
+ if(n===1)renderChapter01(shell);
+ if(n===3)renderChapter03(shell);
+ if(n===4)renderChapter04(shell);
+ if(n===5)renderChapter05(shell);
+ if(n===6)renderChapter06(shell);
+}
+
+/* ---------- Chapter 01 ---------- */
+function staticList(name,values,kind,style=''){
+ const nodes=values.map((v,i)=>`<span class="node ${kind}" style="${style}">${v}</span>${i<values.length-1?'<span class="arrow">→</span>':''}`).join('');
+ return `<div class="list-row"><span class="list-name">${name}</span><div class="nodes">${nodes}</div></div>`;
+}
+function renderChapter01(shell){
+ const sections=[
+  {title:'What are we given?',body:`<p>我们拿到一个数组 <code>lists</code>，里面装着 <strong>K 条已经按升序排列的单向链表</strong>。</p>
+   <div class="lab"><div class="lab-top"><strong>Input</strong><span class="lab-tag">K = 3</span></div>
+    ${staticList('List A',[1,4,7],'a')}${staticList('List B',[2,3,8],'b')}${staticList('List C',[5,6],'','border-color:#39745B;color:#39745B')}
+    <div class="result">${staticList('Result',[1,2,3,4,5,6,7,8],'done')}</div></div>
+   <div class="think"><div class="think-card"><strong>每条链表内部有序</strong><span>每条链表内部的节点都已经从小到大排好序了。</span></div><div class="think-card"><strong>长度可以不同</strong><span>不同链表的长度可以不一样，某些链表本身可能是空的（null / None）。</span></div></div>
+   <div class="callout"><strong>目标是——</strong>把这 K 条链表里的所有节点合并成一条新的升序链表，返回它的头节点。</div>`},
+  {title:'What is a Linked List node?',body:`<p>和数组不同，单向链表不能用下标 <code>arr[i]</code> 直接跳到第 i 个元素。每个节点包含：</p>
+   <div class="think"><div class="think-card"><strong>val</strong><span>当前节点的值。</span></div><div class="think-card"><strong>next</strong><span>指向下一个节点的指针（最后一个节点指向 null / None）。</span></div></div>
+   <div class="callout"><strong>关键约束：</strong>我们只能从每条链表的头节点出发，顺着 next 一步步往后走；好消息是，拼接节点时只需要改 next 指针，不需要重新开辟大量新节点。</div>`},
+  {title:'Edge cases to keep in mind',body:`<p>有可能出现的边界情况：</p>
+   <div class="code-walk">
+    <div class="walk-step"><span class="walk-num">0</span><p><strong>没有链表（K = 0）：</strong><code>lists = []</code> → 返回空链表 null。</p></div>
+    <div class="walk-step"><span class="walk-num">1</span><p><strong>全是空链表：</strong><code>lists = [[], [], []]</code> → 返回空链表 null。</p></div>
+    <div class="walk-step"><span class="walk-num">2</span><p><strong>只有一条链表（K = 1）：</strong>直接就是链表本身。</p></div>
+    <div class="walk-step"><span class="walk-num">3</span><p><strong>存在重复值：</strong>例如 <code>[[1, 1, 3], [1, 2]]</code> → 所有重复节点都要保留，不能去重。</p></div>
+    <div class="walk-step"><span class="walk-num">4</span><p><strong>长度不一致导致结束时间不同：</strong>有的链表很早就会走完，剩下的链表还要继续合并（即所有链表不一定会都保存到最后，所以在方法中要时刻注意链表为空的判断，以及某一链表空了接下来怎么办）。</p></div>
+   </div>`},
+  {title:'First intuition: why not just sort everything?',body:`<p>最暴力（Brute Force）：</p>
+   <div class="code-walk">
+    <div class="walk-step"><span class="walk-num">0</span><p>遍历所有 K 条链表，把全部 N 个节点的值放进一个数组；</p></div>
+    <div class="walk-step"><span class="walk-num">1</span><p>对数组排序，耗时 <code>O(N log N)</code>；</p></div>
+    <div class="walk-step"><span class="walk-num">2</span><p>按排好序的结果重新串成一条链表。</p></div>
+   </div>
+   <p>这个做法能跑通，但完全浪费了题目给的最大已知条件——<strong>每条链表本来就是有序的</strong>。</p>
+   <p>并且，如果当我们要求更小的空间复杂度时，这种做法是万万不行的。相当于，有多少数，你就需要额外的多少量级的空间。甚至有时候，要求你保留每个结点（即在原结点上做拼接，仅修改前后连接指针）。</p>
+   <div class="metric-grid"><div class="metric"><strong>Brute force · O(N log N)</strong><span>额外空间 O(N)，没有利用“各链表已有序”。</span></div><div class="metric"><strong>Goal · O(N log K)</strong><span>利用有序性，当 N 很大、K 远小于 N 时差距非常明显。</span></div></div>
+   <div class="callout">如果我们利用“每条链表内部有序”这个性质，能不能把复杂度从 <code>O(N log N)</code> 降低一些？比方说 <code>O(N log K)</code>？</div>`},
+  {title:'Our roadmap',body:`<p>接下来，我会按照我思考的过程，将此算法过程一步一步搭出来，尽量照顾到基本对代码和算法知识零基础的所有读者：</p>
+   <div class="code-walk">
+    <div class="walk-step"><span class="walk-num">0</span><p><strong>Chapter 02：</strong>先把 K 缩小到最简单的情况——合并 2 条有序链表。</p></div>
+    <div class="walk-step"><span class="walk-num">1</span><p><strong>Chapter 03–04：</strong>看看 K 变大后瓶颈出在哪里，并引入 Min Heap（最小堆）。</p></div>
+    <div class="walk-step"><span class="walk-num">2</span><p><strong>Chapter 05–06：</strong>把两者拼起来，完成完整的 <code>O(N log K)</code> 多路归并实现。</p></div>
+   </div>`}
+ ];
+ shell.innerHTML=chapterShell('CHAPTER 01 · UNDERSTAND','Understand the Problem','老样子，一定要先看看题目在说什么，输入长什么样、输出要满足什么条件、有哪些有可能需要考虑或者很容易忽略的边界情况，以及“暴力解”和“更优解”到底区别于解决了什么样的核心问题。',sections,'<button class="primary" onclick="openCourse(2)">Next: Merge Two Sorted Lists →</button>');
+}
+
+/* ---------- Chapter 03 ---------- */
+function renderChapter03(shell){
+ const sections=[
+  {title:'Recall Two-List Merge',body:`<p>双链表合并只需要比较两个当前头节点：选较小者接到结果后面，再移动对应链表的指针。</p><div class="think"><div class="think-card"><strong>Compare</strong><span>只比较 headA 和 headB。</span></div><div class="think-card"><strong>Append & advance</strong><span>接到 tail 后面，再移动被选中的指针。</span></div></div>`},
+  {title:'Extend to K Lists',body:`<div class="chapter-layout"><div class="mini-panel"><h4>A</h4><div class="nodes"><span class="node a">1</span><span class="arrow">→</span><span class="node">4</span><span class="arrow">→</span><span class="node">7</span></div></div><div class="mini-panel"><h4>B</h4><div class="nodes"><span class="node b">2</span><span class="arrow">→</span><span class="node">5</span><span class="arrow">→</span><span class="node">8</span></div></div><div class="mini-panel"><h4>C</h4><div class="nodes"><span class="node" style="border-color:#39745B;color:#39745B">3</span><span class="arrow">→</span><span class="node">6</span><span class="arrow">→</span><span class="node">9</span></div></div></div><div class="callout"><strong>关键观察：</strong>全局最小值一定来自当前所有非空链表的头节点之一。</div>`},
+  {title:'Naive Merge Simulator',body:`<div class="lab"><div class="lab-top"><strong>Scan every list head</strong><span class="lab-tag">Real scan logic</span></div><div id="naiveLists"></div><div class="result" id="naiveResult"></div><div class="lab-status" id="naiveStatus"></div><div class="controls"><button onclick="naivePrev()">← Previous</button><button id="naivePlay" class="primary-small" onclick="naivePlay()">Play</button><button onclick="naivePause()">Pause</button><button onclick="naiveNext()">Next →</button><button onclick="naiveReset()">Reset</button></div><div class="pointer-line" id="naiveCount"></div></div>`},
+  {title:'Complexity Analysis',body:`<p>定义 <strong>N</strong> 为所有链表节点总数，<strong>K</strong> 为链表数量。</p><div class="metric-grid"><div class="metric"><strong>Time · O(NK)</strong><span>每输出一个节点，朴素方法最多扫描 K 个链表头。</span></div><div class="metric"><strong>Space · O(1)</strong><span>除结果本身外，不需要额外的候选结构。</span></div></div><p>当 K 增大时，重复扫描当前头节点会产生额外成本：每一步都可能重新检查很多条链表。</p>`},
+  {title:'The Transition',body:`<div class="callout"><strong>Can we maintain the smallest candidate without scanning every list from scratch?</strong><br/>下一章将引入 Min Heap，让候选节点始终处于可快速读取的位置。</div>`}
+ ];
+ shell.innerHTML=chapterShell('CHAPTER 03 · SCALE UP','Why K Changes Everything','K 个链表并没有改变“每次选择全局最小值”的目标，但每一步候选节点的数量从 2 增加到了 K。',sections,'<button class="primary" onclick="openCourse(4)">Next: Understand Min Heap →</button>');
+ naiveInit();
+}
+const naiveLists=[[1,4,7],[2,5,8],[3,6,9]];
+let naiveHist=[],naiveIndex=0,naiveTimer=null;
+function naiveSnapshot(indexes,result,chosen,comparisons,status){
+ return {indexes:[...indexes],result:[...result],chosen,comparisons,status};
+}
+function naiveInit(){
+ naiveHist=[];naiveIndex=0;
+ const init={indexes:[0,0,0],result:[],chosen:null,comparisons:0,status:'准备比较三条链表的当前头节点。'};
+ naiveHist=[init];naiveRender();
+}
+function naiveRender(){
+ const s=naiveHist[naiveIndex];
+ document.getElementById('naiveLists').innerHTML=naiveLists.map((a,i)=>{
+   const head=s.indexes[i];
+   let nodes=a.map((v,j)=>`<span class="node ${j<head?'done':''} ${j===head&&head<a.length?'chosen':''}">${j>=head?v:''}</span>${j<a.length-1?'<span class="arrow">→</span>':''}`).join('');
+   return `<div class="list-row"><span class="list-name">${String.fromCharCode(65+i)}</span><div class="nodes">${head<a.length?nodes:'<span style="font-size:12px;color:#9aa">∅</span>'}</div></div>`;
+ }).join('');
+ document.getElementById('naiveResult').innerHTML=`<div class="list-row"><span class="list-name">Result</span><div class="nodes">${s.result.map((v,i)=>`<span class="node done">${v}</span>${i<s.result.length-1?'<span class="arrow">→</span>':''}`).join('')||'<span style="font-size:12px;color:#9aa">∅</span>'}</div></div>`;
+ document.getElementById('naiveStatus').textContent=s.status;
+ document.getElementById('naiveCount').textContent=`Comparison count: ${s.comparisons} · Step ${naiveIndex} / ${naiveHist.length-1}`;
+}
+function naiveNext(){
+ const s=naiveHist[naiveIndex];
+ let candidates=[];
+ naiveLists.forEach((a,i)=>{if(s.indexes[i]<a.length)candidates.push({val:a[s.indexes[i]],list:i,index:s.indexes[i]});});
+ if(!candidates.length){naivePause();return;}
+ const chosen=candidates.reduce((m,c)=>c.val<m.val?c:m,candidates[0]);
+ const indexes=[...s.indexes];indexes[chosen.list]++;
+ const result=[...s.result,chosen.val];
+ const status=`扫描候选节点 ${candidates.map(c=>c.val).join(', ')}；选择了 List ${String.fromCharCode(65+chosen.list)} 的头节点 ${chosen.val}。`;
+ naiveHist=naiveHist.slice(0,naiveIndex+1);
+ naiveIndex++;
+ naiveHist.push(naiveSnapshot(indexes,result,chosen,s.comparisons+candidates.length,status));
+ if(!naiveLists.some((a,i)=>indexes[i]<a.length))naivePause();
+ naiveRender();
+}
+function naivePrev(){if(naiveIndex>0){naiveIndex--;naiveRender();}}
+function naiveReset(){naivePause();naiveInit();}
+function naivePlay(){if(naiveTimer)return;naiveTimer=setInterval(()=>{naiveNext();if(naiveIndex===naiveHist.length-1&&naiveLists.every((a,i)=>naiveHist[naiveIndex].indexes[i]>=a.length))naivePause();},900);}
+function naivePause(){if(naiveTimer){clearInterval(naiveTimer);naiveTimer=null;}const b=document.getElementById('naivePlay');if(b)b.textContent='Play';}
+
+/* ---------- Chapter 04 ---------- */
+class MinHeap{
+ constructor(compare=(a,b)=>a-b){this.heap=[];this.compare=compare;}
+ peek(){return this.heap.length?this.heap[0]:null;}
+ size(){return this.heap.length;}
+ swap(i,j){[this.heap[i],this.heap[j]]=[this.heap[j],this.heap[i]];}
+ bubbleUp(index){
+  while(index>0){const p=Math.floor((index-1)/2);if(this.compare(this.heap[index],this.heap[p])>=0)break;this.swap(index,p);index=p;}
+ }
+ push(value){this.heap.push(value);this.bubbleUp(this.heap.length-1);}
+ pop(){
+  if(!this.heap.length)return null;
+  if(this.heap.length===1)return this.heap.pop();
+  const root=this.heap[0];this.heap[0]=this.heap.pop();
+  let i=0;
+  while(true){const l=2*i+1,r=2*i+2;let smaller=i;if(l<this.heap.length&&this.compare(this.heap[l],this.heap[smaller])<0)smaller=l;if(r<this.heap.length&&this.compare(this.heap[r],this.heap[smaller])<0)smaller=r;if(smaller===i)break;this.swap(i,smaller);i=smaller;}
+  return root;
+ }
+ reset(values=[]){this.heap=[];values.forEach(v=>this.push(v));}
+}
+let heapLab=null,heapTimeline=[],heapIndex=0;
+function heapSnapshot(compare=[],swap=[],status=''){
+ return {array:[...(heapLab?heapLab.heap:[])],compare:[...compare],swap:[...swap],status};
+}
+function heapInit(){
+ heapLab=new MinHeap();
+ heapTimeline=[];heapIndex=0;
+ heapLab.reset([2,5,3,8,7,6]);
+ heapTimeline=[heapSnapshot([],[],'初始堆：[2, 5, 3, 8, 7, 6]。根节点是 2。')];
+ heapRender();
+}
+function renderHeapTree(array,compare,swap){
+ if(!array.length)return '<svg viewBox="0 0 500 210"><text x="250" y="110" fill="#64748B" text-anchor="middle">Empty heap</text></svg>';
+ const coords=[];array.forEach((v,i)=>{const level=Math.floor(Math.log2(i+1));const pos=i-Math.pow(2,level)+1;const count=Math.pow(2,level);const x=250+(pos-(count-1)/2)*(500/(count+1));coords.push({x,y:28+level*58,v,i});});
+ let svg='<svg viewBox="0 0 500 210">';
+ coords.forEach(p=>{if(p.i>0){const pi=Math.floor((p.i-1)/2);svg+=`<line x1="${coords[pi].x}" y1="${coords[pi].y+18}" x2="${p.x}" y2="${p.y-18}" stroke="#CBD2D6" stroke-width="1.4"/>`;}});
+ coords.forEach(p=>{const cls=swap.includes(p.i)?'swap':compare.includes(p.i)?'compare':'';svg+=`<circle cx="${p.x}" cy="${p.y}" r="20" class="tree-node ${cls}"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" fill="#202B38">${p.v}</text>`;});
+ return svg+'</svg>';
+}
+function heapRender(){
+ const s=heapTimeline[heapIndex];
+ document.getElementById('heapArray').innerHTML=s.array.map((v,i)=>`<span class="array-cell ${s.swap.includes(i)?'swap':s.compare.includes(i)?'compare':''}"><b style="font-size:8px;color:#64748B">${i}</b><br>${v}</span>`).join('')||'<span style="font-size:12px;color:#9aa">[ ]</span>';
+ document.getElementById('heapTree').innerHTML=renderHeapTree(s.array,s.compare,s.swap);
+ document.getElementById('heapStatus').textContent=s.status;
+ document.getElementById('heapPeek').textContent=s.array.length?`Peek(): ${s.array[0]}`:'Peek(): null';
+ document.getElementById('heapStep').textContent=`Step ${heapIndex} / ${heapTimeline.length-1}`;
+}
+function heapInsert(){
+ const input=document.getElementById('heapValue');
+ const value=Number(input.value);
+ if(!Number.isFinite(value))return;
+ heapTimeline=heapTimeline.slice(0,heapIndex+1);
+ const startIdx=heapIndex;
+ heapLab.heap=[...heapTimeline[heapIndex].array];
+ heapLab.heap.push(value);
+ let i=heapLab.heap.length-1;
+ heapTimeline.push(heapSnapshot([i],[],`已将 ${value} 加入数组末尾（索引 ${i}）。点击 Next → 逐步查看上浮过程。`));
+ while(i>0){
+  const p=Math.floor((i-1)/2);
+  heapTimeline.push(heapSnapshot([p,i],[],`比较节点 ${heapLab.heap[i]} 与父节点 ${heapLab.heap[p]}。`));
+  if(heapLab.compare(heapLab.heap[i],heapLab.heap[p])>=0)break;
+  [heapLab.heap[i],heapLab.heap[p]]=[heapLab.heap[p],heapLab.heap[i]];
+  heapTimeline.push(heapSnapshot([],[p,i],`交换索引 ${p} 和 ${i}，继续向上检查。`));
+  i=p;
+ }
+ heapTimeline.push(heapSnapshot([],[i],'上浮结束，最小堆性质已恢复。'));
+ heapIndex=startIdx+1;
+ heapLab.heap=[...heapTimeline[heapIndex].array];
+ heapRender();
+}
+function heapExtract(){
+ heapTimeline=heapTimeline.slice(0,heapIndex+1);
+ const startIdx=heapIndex;
+ heapLab.heap=[...heapTimeline[heapIndex].array];
+ if(!heapLab.heap.length){heapTimeline.push(heapSnapshot([],[],'堆为空，ExtractMin 返回 null。'));heapIndex=startIdx+1;heapRender();return;}
+ const root=heapLab.heap[0];
+ heapTimeline.push(heapSnapshot([0],[],`准备移除根节点 ${root}。点击 Next → 逐步查看下沉过程。`));
+ if(heapLab.heap.length===1){heapLab.heap.pop();heapTimeline.push(heapSnapshot([],[],'堆中只剩根节点，移除后为空。'));heapIndex=startIdx+1;heapLab.heap=[...heapTimeline[heapIndex].array];heapRender();return;}
+ heapLab.heap[0]=heapLab.heap.pop();
+ heapTimeline.push(heapSnapshot([0],[],'将最后一个元素移动到根节点。'));
+ let i=0;
+ while(true){
+  const l=2*i+1,r=2*i+2;let smaller=i;
+  if(l<heapLab.heap.length&&heapLab.heap[l]<heapLab.heap[smaller])smaller=l;
+  if(r<heapLab.heap.length&&heapLab.heap[r]<heapLab.heap[smaller])smaller=r;
+  if(smaller===i)break;
+  heapTimeline.push(heapSnapshot([i,smaller],[],`比较节点 ${heapLab.heap[i]} 与较小的子节点 ${heapLab.heap[smaller]}。`));
+  [heapLab.heap[i],heapLab.heap[smaller]]=[heapLab.heap[smaller],heapLab.heap[i]];
+  heapTimeline.push(heapSnapshot([],[i,smaller],`向下交换索引 ${i} 和 ${smaller}。`));
+  i=smaller;
+ }
+ heapTimeline.push(heapSnapshot([],[i],'向下调整结束，根节点现在是最小值。'));
+ heapIndex=startIdx+1;
+ heapLab.heap=[...heapTimeline[heapIndex].array];
+ heapRender();
+}
+function heapPrev(){heapIndex=Math.max(0,heapIndex-1);heapLab.heap=[...heapTimeline[heapIndex].array];heapRender();}
+function heapNext(){if(heapIndex<heapTimeline.length-1){heapIndex++;heapLab.heap=[...heapTimeline[heapIndex].array];heapRender();}}
+function heapReset(){heapInit();}
+function renderChapter04(shell){
+ const sections=[
+  {title:'Heap Fundamentals',body:`<div class="think"><div class="think-card"><strong>Complete Binary Tree</strong><span>除最后一层外都填满，并从左到右排列。</span></div><div class="think-card"><strong>Heap Property</strong><span>父节点与子节点满足固定的大小关系。</span></div><div class="think-card"><strong>Min Heap</strong><span>每个父节点不大于它的子节点。</span></div><div class="think-card"><strong>Root is minimum</strong><span>根节点就是最小元素，但堆不是完全排序数组。</span></div></div>`},
+  {title:'Tree and Array Representation',body:`<p>示例数组：<code>[2, 5, 3, 8, 7, 6]</code></p><div class="chapter-layout two-col"><div class="mini-panel heap-tree"><h4>Binary tree</h4>${renderHeapTree([2,5,3,8,7,6],[],[])}</div><div class="mini-panel stack-area"><h4>Array</h4><div class="array-row">${[2,5,3,8,7,6].map((v,i)=>`<span class="array-cell"><b style="font-size:8px;color:#64748B">${i}</b><br>${v}</span>`).join('')}</div><p style="font-size:12px;margin-top:12px"><code>parent(i) = floor((i-1)/2)</code><br/><code>left(i) = 2i+1</code><br/><code>right(i) = 2i+2</code></p></div></div>`},
+  {title:'Interactive Min Heap Playground',body:`<div class="lab"><div class="lab-top"><strong>True heap operations</strong><span class="lab-tag">Live class</span></div><div id="heapPeek" class="lab-status"></div><div class="chapter-layout two-col"><div class="mini-panel heap-tree"><h4>Tree</h4><div id="heapTree"></div></div><div class="mini-panel stack-area"><h4>Array</h4><div id="heapArray" class="array-row"></div><div class="lab-status" id="heapStatus"></div></div></div><div class="controls" style="align-items:center"><input id="heapValue" type="number" value="4" style="width:82px;padding:8px;border:1px solid var(--line);border-radius:6px"><button class="primary-small" onclick="heapInsert()">Insert</button><button onclick="heapExtract()">ExtractMin</button><button onclick="heapReset()">Reset</button><button onclick="heapPrev()">← Previous</button><button onclick="heapNext()">Next →</button></div><div class="pointer-line" id="heapStep"></div></div>`},
+  {title:'Complexity',body:`<div class="metric-grid"><div class="metric"><strong>Peek · O(1)</strong><span>直接读取数组第 0 个元素。</span></div><div class="metric"><strong>Insert · O(log K)</strong><span>新元素最多沿完整二叉树向上移动一次高度。</span></div><div class="metric"><strong>ExtractMin · O(log K)</strong><span>根元素替换后最多向下移动一条高度。</span></div><div class="metric"><strong>Build Heap · O(K)</strong><span>通过自底向上调整堆，可以线性建堆。</span></div></div><p>完全二叉树有 <strong>O(log K)</strong> 层，因此上浮和下沉最多跨越 O(log K) 层。</p>`},
+  {title:'Knowledge Check',body:`<div class="quiz"><p>数组 <code>[1, 4, 2, 8, 7, 6]</code> 是否满足最小堆性质？</p><button onclick="heapQuiz(this,false)">不满足：有子节点小于父节点</button><button onclick="heapQuiz(this,true)">满足：每个父节点不大于左右子节点</button><button onclick="heapQuiz(this,false)">满足完全排序数组</button><div class="feedback" id="heapQuizFeedback"></div></div>`}
+ ];
+ shell.innerHTML=chapterShell('CHAPTER 04 · DATA STRUCTURE','Understand Min Heap','在使用堆之前，先理解它的树形与数组表示，以及 Insert 和 ExtractMin 如何逐步恢复 Heap Property。',sections,'<button class="primary" onclick="openCourse(5)">Next: Build the K-Way Merge →</button>');
+ heapInit();
+}
+function heapQuiz(button,ok){
+ const f=document.getElementById('heapQuizFeedback');
+ button.parentElement.querySelectorAll('button').forEach(b=>b.className='');
+ button.className=ok?'correct':'wrong';
+ f.textContent=ok?'正确。子节点与父节点关系都满足最小堆性质，数组整体不需要完全排序。':'再检查：对每个父节点 i，只需比较 2i+1 和 2i+2。';
+}
+
+/* ---------- Chapter 05 ---------- */
+class KWayMinHeap extends MinHeap{
+ constructor(){super((a,b)=>a.val===b.val?a.listIndex-b.listIndex:a.val-b.val);}
+}
+const kwayLists=[[1,4,7],[2,5,8],[3,6,9]];
+let kwayHeap=null,kwayHist=[],kwayIndex=0,kwayTimer=null,kwaySpeed=900;
+function kwaySnapshot(heap,indexes,result,current,next,status){
+ return {heap:heap.map(x=>({...x})),indexes:[...indexes],result:[...result],current:current?{...current}:null,next:next?{...next}:null,status};
+}
+function kwayInit(){
+ kwayHeap=new KWayMinHeap();kwayHist=[];kwayIndex=0;
+ const indexes=kwayLists.map(a=>0);
+ kwayLists.forEach((a,i)=>{if(a.length)kwayHeap.push({val:a[0],listIndex:i,nodeIndex:0});});
+ kwayHist=[kwaySnapshot(kwayHeap.heap,indexes,[],null,null,'初始化：每条非空链表的第一个节点进入最小堆。')];
+ kwayRender();
+}
+function kwayNext(){
+ const s=kwayHist[kwayIndex];
+ kwayHeap=new KWayMinHeap();
+ s.heap.forEach(x=>kwayHeap.push({...x}));
+ if(!kwayHeap.size()){kwayPause();return;}
+ const current=kwayHeap.pop();
+ const indexes=[...s.indexes];
+ const result=[...s.result,current.val];
+ indexes[current.listIndex]=current.nodeIndex+1;
+ let next=null;
+ const list=kwayLists[current.listIndex];
+ if(current.nodeIndex+1<list.length){
+  next={val:list[current.nodeIndex+1],listIndex:current.listIndex,nodeIndex:current.nodeIndex+1};
+  kwayHeap.push({...next});
+ }
+ kwayHist=kwayHist.slice(0,kwayIndex+1);
+ kwayIndex++;
+ const status=`从堆中弹出节点 ${current.val}（来自 List ${String.fromCharCode(65+current.listIndex)}），接到 Result 后面。${next?`随后将后继节点 ${next.val} 放回堆中。`:'该链表没有后继节点。'}`;
+ kwayHist.push(kwaySnapshot(kwayHeap.heap,indexes,result,current,next,status));
+ kwayRender();
+}
+function kwayPrev(){if(kwayIndex>0){kwayIndex--;kwayRender();}}
+function kwayReset(){kwayPause();kwayInit();}
+function kwayRender(){
+ const s=kwayHist[kwayIndex];
+ document.getElementById('kwayLists').innerHTML=kwayLists.map((a,i)=>{
+  const ix=s.indexes[i];
+  return `<div class="list-row"><span class="list-name">${String.fromCharCode(65+i)}</span><div class="nodes">${a.map((v,j)=>`<span class="node ${j<ix?'done':''} ${j===ix?'candidate':''}">${v}</span>${j<a.length-1?'<span class="arrow">→</span>':''}`).join('')}</div></div>`;
+ }).join('');
+ document.getElementById('kwayHeap').innerHTML=s.heap.length?s.heap.map((x,i)=>`<span class="heap-node ${s.next&&x.listIndex===s.next.listIndex&&x.nodeIndex===s.next.nodeIndex?'swap':''}" title="List ${String.fromCharCode(65+x.listIndex)}"><b>${x.val}</b></span>`).join(''):'<span style="font-size:12px;color:#9aa">[ ]</span>';
+ document.getElementById('kwayArray').textContent=`[${s.heap.map(x=>x.val).join(', ')}]`;
+ document.getElementById('kwayResult').innerHTML=`<div class="nodes">${s.result.map((v,i)=>`<span class="node done">${v}</span>${i<s.result.length-1?'<span class="arrow">→</span>':''}`).join('')||'<span style="font-size:12px;color:#9aa">∅</span>'}</div>`;
+ document.getElementById('kwayStatus').textContent=s.status;
+ document.getElementById('kwayOperation').textContent=s.current?`Extracted: ${s.current.val} · List ${String.fromCharCode(65+s.current.listIndex)} · next: ${s.next?s.next.val:'none'}`:'Waiting for first extraction';
+ document.getElementById('kwayCounts').textContent=`Heap size: ${s.heap.length} · Remaining nodes: ${kwayLists.reduce((n,a,i)=>n+Math.max(0,a.length-s.indexes[i]),0)} · Result: ${s.result.length}`;
+ document.getElementById('kwayStep').textContent=`Step ${kwayIndex} / ${kwayHist.length-1}`;
+}
+function kwayPlay(){if(kwayTimer)return;kwayTimer=setInterval(()=>{kwayNext();if(kwayIndex===kwayHist.length-1&&kwayHist[kwayIndex].result.length===kwayLists.flat().length)kwayPause();},kwaySpeed);}
+function kwayPause(){if(kwayTimer){clearInterval(kwayTimer);kwayTimer=null;}}
+function kwaySetSpeed(){kwaySpeed=Number(document.getElementById('kwaySpeed').value);if(kwayTimer){kwayPause();kwayPlay();}}
+function renderChapter05(shell){
+ const sections=[
+  {title:'Core Idea',body:`<p>不再每次扫描所有链表头，而是维护“每条非空链表当前未处理的第一个节点”候选集合。Min Heap 负责从候选集合中快速返回全局最小值。</p><div class="callout"><strong>Initial heap：</strong>[1, 2, 3]。堆中最多有 K 个候选节点。</div>`},
+  {title:'Full Interactive Simulator',body:`<div class="lab"><div class="lab-top"><strong>K-way merge laboratory</strong><span class="lab-tag">Deterministic snapshots</span></div><div class="chapter-layout"><div class="mini-panel" id="kwayLists"></div><div class="mini-panel"><h4>Min Heap</h4><div id="kwayHeap" class="heap-row"></div><div class="pointer-line" id="kwayArray"></div></div><div class="mini-panel"><h4>Result List</h4><div id="kwayResult" class="nodes"></div></div></div><div class="lab-status" id="kwayStatus"></div><div class="lab-status" id="kwayOperation"></div><div class="controls"><button onclick="kwayPrev()">← Previous</button><button class="primary-small" onclick="kwayNext()">Next →</button><button onclick="kwayPlay()">Play</button><button onclick="kwayPause()">Pause</button><button onclick="kwayReset()">Reset</button><label>Speed <select id="kwaySpeed" onchange="kwaySetSpeed()"><option value="1400">Slow</option><option value="900" selected>Normal</option><option value="400">Fast</option></select></label></div><div class="pointer-line" id="kwayCounts"></div><div class="pointer-line" id="kwayStep"></div></div>`},
+  {title:'Why It Works',body:`<div class="think"><div class="think-card"><strong>1. Lists are sorted</strong><span>后继节点不可能小于当前头节点。</span></div><div class="think-card"><strong>2. Heap has candidates</strong><span>全局最小未处理节点一定在各链表头中。</span></div><div class="think-card"><strong>3. Heap returns minimum</strong><span>每次弹出的节点就是当前全局最小值。</span></div></div><p>因此，每条链表按顺序贡献节点后，结果仍然保持全局升序。</p>`},
+  {title:'Complexity',body:`<div class="metric-grid"><div class="metric"><strong>Naive scanning · O(NK)</strong><span>每个输出节点都可能扫描 K 个头。</span></div><div class="metric"><strong>Min heap · O(N log K)</strong><span>每次 Extract 和后继 Insert 都是 O(log K)。</span></div><div class="metric"><strong>Heap space · O(K)</strong><span>堆最多维护 K 个候选头节点。</span></div></div>`}
+ ];
+ shell.innerHTML=chapterShell('CHAPTER 05 · K-WAY MERGE','Build the K-Way Merge','把链表候选节点放入真正的 Min Heap，每次只弹出最小节点，再把同一条链表的后继节点放回堆中。',sections,'<button class="primary" onclick="openCourse(6)">Next: Implement & Practice →</button>');
+ kwayInit();
+}
+
+/* ---------- Chapter 06 ---------- */
+const chapter6Cpp=`#include <queue>
+#include <vector>
+using namespace std;
+
+struct Compare {
+    bool operator()(ListNode* a, ListNode* b) const {
+        return a->val > b->val;
+    }
+};
+
+ListNode* mergeKLists(vector<ListNode*>& lists) {
+    priority_queue<ListNode*, vector<ListNode*>, Compare> heap;
+
+    for (ListNode* head : lists) {
+        if (head != nullptr) heap.push(head);
+    }
+
+    ListNode dummy(0);
+    ListNode* tail = &dummy;
+
+    while (!heap.empty()) {
+        ListNode* node = heap.top();
+        heap.pop();
+        tail->next = node;
+        tail = tail->next;
+
+        if (node->next != nullptr) {
+            heap.push(node->next);
+        }
+    }
+
+    tail->next = nullptr;
+    return dummy.next;
+}`;
+const chapter6Py=`import heapq
+
+def mergeKLists(lists):
+    heap = []
+
+    for list_index, head in enumerate(lists):
+        if head is not None:
+            heapq.heappush(heap, (head.val, list_index, head))
+
+    dummy = ListNode(0)
+    tail = dummy
+
+    while heap:
+        val, list_index, node = heapq.heappop(heap)
+        tail.next = node
+        tail = tail.next
+
+        if node.next is not None:
+            heapq.heappush(
+                heap,
+                (node.next.val, list_index, node.next)
+            )
+
+    return dummy.next`;
+function renderChapter06(shell){
+ const sections=[
+  {title:'Complete C++ Implementation',body:`<p>使用 <code>priority_queue</code> 与自定义 comparator。重复值不会丢失；所有节点都直接复用，不进行不必要的分配。</p><div class="code-tabs"><button id="chapter6CppTab" class="active" onclick="showChapter6Code('cpp')">C++</button><button id="chapter6PyTab" onclick="showChapter6Code('py')">Python</button></div><div class="code-block-shell"><pre id="chapter6Code"></pre></div>`},
+  {title:'Code Walkthrough',body:`<div class="code-walk"><div class="walk-step"><span class="walk-num">1</span><p><strong>Initialize heap.</strong> 创建空最小堆，准备维护所有候选头节点。</p></div><div class="walk-step"><span class="walk-num">2</span><p><strong>Push initial heads.</strong> 只把每条非空链表的 head 放入堆。</p></div><div class="walk-step"><span class="walk-num">3</span><p><strong>Extract minimum.</strong> 弹出堆顶节点；重复值仍由各节点独立维护。</p></div><div class="walk-step"><span class="walk-num">4</span><p><strong>Connect result.</strong> 复用当前节点，把它接到 Dummy Head 的 tail 后面。</p></div><div class="walk-step"><span class="walk-num">5</span><p><strong>Push successor.</strong> 只有刚弹出节点所在链表的后继节点才会入堆。</p></div><div class="walk-step"><span class="walk-num">6</span><p><strong>Return result.</strong> 堆为空时，所有节点已按升序接入结果链表。</p></div></div>`},
+  {title:'Complexity Analysis',body:`<div class="metric-grid"><div class="metric"><strong>Naive Scanning</strong><span>Time O(NK)<br/>Space O(1)</span></div><div class="metric"><strong>Min Heap</strong><span>Time O(N log K)<br/>Space O(K)</span></div></div><p>堆减少了重复扫描 K 个候选头的成本；每个节点最多弹出一次、后继最多插入一次。</p>`},
+  {title:'Independent Practice',body:`<div class="lab"><div class="lab-top"><strong>Test runner</strong><span class="lab-tag">Practice cases</span></div><div class="practice-row"><select id="practiceCase" onchange="practicePreview()"><option value="0">[[1,4,7],[2,5,8],[3,6,9]]</option><option value="1">[[],[],[]]</option><option value="2">[[1,1,3],[1,2,2],[1,4]]</option><option value="3">[[1],[2,3,4,5],[0,9]]</option><option value="4">[[1,2,3]]</option><option value="5">[]</option></select><button class="primary-small" onclick="runPractice()">Run algorithm</button></div><div class="lab-status" id="practicePrediction" style="margin-top:12px"></div><div class="practice-output" id="practiceOutput">选择测试用例并运行。</div></div>`},
+  {title:'Final Challenge',body:`<div class="quiz"><p>初始堆为 <code>[1, 2, 3]</code>。下一步会弹出哪个节点？弹出后会做什么？</p><div class="challenge-options"><button onclick="challengeAnswer(this,false)">弹出 3；把 6 放入堆</button><button onclick="challengeAnswer(this,true)">弹出 1；把 4 放入堆</button><button onclick="challengeAnswer(this,false)">弹出 2；把 5 放入堆</button></div><div class="feedback" id="challengeFeedback"></div></div>`},
+  {title:'Appendix · 语法细节与 Python 栈操作',body:`<p>写这道题时最容易卡壳的往往不是思路，而是语言容器的细节。下面汇总本课用到的语法要点，并补充 Python 栈（Stack）的常用操作。</p>
+  <div class="think">
+    <div class="think-card"><strong>Python heapq 为什么放三元组？</strong><span>写成 <code>(val, list_index, node)</code>：当两个节点 <code>val</code> 相等时，Python 会继续比较下一个元素；加入 <code>list_index</code> 可避免直接比较 <code>ListNode</code> 对象导致 <code>TypeError</code>。</span></div>
+    <div class="think-card"><strong>C++ priority_queue 为何用 &gt;？</strong><span><code>priority_queue</code> 默认是大顶堆，比较器返回 <code>true</code> 表示 <code>a</code> 的优先级低于 <code>b</code>（排在后面）。写 <code>a-&gt;val &gt; b-&gt;val</code> 就能让更小的值浮到堆顶。</span></div>
+  </div>
+  <h4 style="font:600 16px Georgia,serif;margin:20px 0 8px">Python 栈（Stack）常用操作速查</h4>
+  <p>Python 通常直接用内置 <code>list</code> 当作栈（LIFO，后进先出），也可以用 <code>collections.deque</code>。</p>
+  <pre>stack = []               # 初始化空栈
+stack.append(10)         # 入栈 push，均摊 O(1)
+stack.append(20)
+top = stack[-1]          # 查看栈顶 peek，O(1)（空栈会 IndexError）
+val = stack.pop()        # 出栈 pop，O(1)（空栈会 IndexError）
+size = len(stack)        # 栈大小，O(1)
+is_empty = not stack     # 判空，O(1)</pre>
+  <div class="callout">更多数据结构代码与复杂度分析，见专栏首页的 <a href="../../algorithm/python-stack-and-heap/" style="color:var(--blue);text-decoration:underline">Fundamentals · Python 栈与堆操作速查 →</a></div>`}
+ ];
+ shell.innerHTML=chapterShell('CHAPTER 06 · IMPLEMENT & PRACTICE','Implement & Practice','完成 C++ 与 Python 实现，并用真实测试用例验证边界和重复值。',sections,'<button class="primary" onclick="closeCourse()">Finish course</button>');
+ showChapter6Code('cpp');
+}
+function showChapter6Code(lang){
+ const block=document.getElementById('chapter6Code');
+ if(!block)return;
+ const code=lang==='cpp'?chapter6Cpp:chapter6Py;
+ block.innerHTML=highlightCode(code,lang);
+ const cpp=document.getElementById('chapter6CppTab'),py=document.getElementById('chapter6PyTab');
+ if(cpp&&py){cpp.classList.toggle('active',lang==='cpp');py.classList.toggle('active',lang==='py');}
+}
+const practiceCases=[
+ [[1,4,7],[2,5,8],[3,6,9]],
+ [[],[],[]],
+ [[1,1,3],[1,2,2],[1,4]],
+ [[1],[2,3,4,5],[0,9]],
+ [[1,2,3]],
+ []
+];
+function practiceHeapMerge(lists){
+ const heap=new KWayMinHeap();
+ lists.forEach((list,i)=>{if(list.length)heap.push({val:list[0],listIndex:i,nodeIndex:0});});
+ const result=[];
+ while(heap.size()){
+  const node=heap.pop();
+  result.push(node.val);
+  if(node.nodeIndex+1<lists[node.listIndex].length){
+   const ni=node.nodeIndex+1;
+   heap.push({val:lists[node.listIndex][ni],listIndex:node.listIndex,nodeIndex:ni});
+  }
+ }
+ return result;
+}
+function practicePreview(){const i=Number(document.getElementById('practiceCase').value);const first=practiceHeapMerge(practiceCases[i]);document.getElementById('practicePrediction').textContent=`Predict the first minimum, then run the case. ${first.length?`Expected result length: ${first.length}.`:'Expected result: empty list.'}`;}
+function runPractice(){
+ const i=Number(document.getElementById('practiceCase').value);
+ const result=practiceHeapMerge(practiceCases[i]);
+ let explanation='';
+ if(i===0)explanation='每条链表的头节点依次进入堆，重复地返回全局最小值。';
+ if(i===1)explanation='所有输入均为空，堆保持为空，返回 dummy.next（空链表）。';
+ if(i===2)explanation='重复值不会丢失；正确输出应保留所有重复节点。';
+ if(i===3)explanation='不同长度链表耗尽后，不再向堆插入后继节点。';
+ if(i===4)explanation='只有一条链表时，堆始终最多维护一个候选节点。';
+ if(i===5)explanation='K = 0 时没有候选节点，直接返回空链表。';
+ document.getElementById('practiceOutput').innerHTML=`<strong>Result:</strong> [${result.join(', ')}]<br/><span>${explanation}</span>`;
+}
+function challengeAnswer(button,ok){
+ const buttons=button.parentElement.querySelectorAll('button');
+ buttons.forEach(b=>b.className='');
+ button.className=ok?'correct':'wrong';
+ document.getElementById('challengeFeedback').textContent=ok?'正确。堆顶是 1；弹出后，只有 List A 的后继节点 4 被放入堆。':'再想一想：最小堆根节点是全局最小值，而且只插入刚弹出节点所在链表的后继。';
+}
+route();
+</script>
+</body></html>

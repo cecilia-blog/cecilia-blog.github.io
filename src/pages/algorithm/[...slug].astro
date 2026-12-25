@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getLessons, formatDate, seriesNo, url } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((lesson, i) => ({
+    params: { slug: lesson.id },
+    props: { lesson, next: lessons[i - 1], prev: lessons[i + 1] },
+  }));
+}
+
+const { lesson, next, prev } = Astro.props;
+const { Content } = await render(lesson);
+const d = lesson.data;
+---
+
+<Base title={d.title} description={d.description}>
+  <article class="article">
+    <header class="article-head">
+      <div class="eyebrow">
+        {d.category === 'fundamentals' ? `Fundamentals · Base ${seriesNo(d.number)}` : `Algorithm · No. ${seriesNo(d.number)}`}
+      </div>
+      <h1>{d.title}</h1>
+      <div class="article-meta">
+        <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+        {d.draft && ' · DRAFT'}
+      </div>
+      <div class="tags">
+        {d.category === 'fundamentals' && <span class="tag Easy">Fundamentals</span>}
+        {d.difficulty && <span class={`tag ${d.difficulty}`}>{d.difficulty}</span>}
+        {d.topics.map((t) => <span class="tag">{t}</span>)}
+      </div>
+    </header>
+    {
+      d.lab && (
+        <div class="lab-cta">
+          <div>
+            <strong>Interactive course</strong>
+            <span>可视化实验 · 逐步模拟 · C++ / Python</span>
+          </div>
+          <a class="btn" href={url(d.lab)}>Start learning →</a>
+        </div>
+      )
+    }
+    <div class="prose"><Content /></div>
+    <nav class="pager">
+      <span>{prev && <a href={url(`algorithm/${prev.id}/`)}>← No. {seriesNo(prev.data.number)} {prev.data.title}</a>}</span>
+      <span>{next && <a href={url(`algorithm/${next.id}/`)}>No. {seriesNo(next.data.number)} {next.data.title} →</a>}</span>
+    </nav>
+  </article>
+</Base>

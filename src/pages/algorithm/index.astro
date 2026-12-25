@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getLessons, seriesNo, url } from '../../lib/site';
+
+const all = await getLessons();
+const fundamentals = all.filter((l) => l.data.category === 'fundamentals').sort((a, b) => a.data.number - b.data.number);
+const problems = all.filter((l) => l.data.category !== 'fundamentals');
+---
+
+<Base title="Algorithm" description="可视化算法专栏：从数据结构基础到经典算法题，一步一步理解。">
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">A visual course in algorithmic thinking</div>
+      <h1>Algorithm <em>column.</em></h1>
+      <p class="lead">
+        前半部分是数据结构与复杂度等基础知识，后半部分按题目展开：先建立直觉，再用交互实验亲手走一遍，最后落到 C++ / Python 实现。
+      </p>
+    </section>
+
+    {
+      fundamentals.length > 0 && (
+        <section class="section">
+          <div class="section-head">
+            <h2>Fundamentals · 基础知识</h2>
+          </div>
+          <div class="grid">
+            {fundamentals.map((l) => (
+              <a class="card" href={url(`algorithm/${l.id}/`)}>
+                <div class="num">Base {seriesNo(l.data.number)}</div>
+                <h3>{l.data.title}</h3>
+                <p>{l.data.description}</p>
+                <div class="tags">
+                  <span class="tag Easy">Fundamentals</span>
+                  {l.data.topics.map((t) => <span class="tag">{t}</span>)}
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Problems · 算法题解</h2>
+      </div>
+      <div class="grid">
+        {
+          problems.map((l) => (
+            <a class="card" href={url(`algorithm/${l.id}/`)}>
+              <div class="num">No. {seriesNo(l.data.number)}</div>
+              <h3>{l.data.title}</h3>
+              <p>{l.data.description}</p>
+              <div class="tags">
+                {l.data.difficulty && <span class={`tag ${l.data.difficulty}`}>{l.data.difficulty}</span>}
+                {l.data.topics.map((t) => <span class="tag">{t}</span>)}
+                {l.data.lab && <span class="tag Easy">Interactive</span>}
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</Base>

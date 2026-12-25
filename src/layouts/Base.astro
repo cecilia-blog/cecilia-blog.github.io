@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import { SITE, url } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const path = Astro.url.pathname;
+const nav = [
+  { href: url('posts/'), label: 'Blog' },
+  { href: url('algorithm/'), label: 'Algorithm' },
+  { href: url('about/'), label: 'About' },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href={url('rss.xml')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href={url()}><span>CECILIA</span> BLOG</a>
+      <nav class="nav">
+        {nav.map((n) => <a href={n.href} class={path.startsWith(n.href) ? 'active' : ''}>{n.label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="footer">
+      <span>© {new Date().getFullYear()} {SITE.author} · A small idea, repeated with care.</span>
+      <a href={url('rss.xml')}>RSS</a>
+    </footer>
+  </body>
+</html>
